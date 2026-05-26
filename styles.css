@@ -236,6 +236,22 @@ a:hover {
     letter-spacing: 1px;
 }
 
+.closed-banner {
+    position: absolute;
+    top: 20px;
+    right: -30px;
+    background-color: #555555; /* Donkerder kleur vir gesluit */
+    color: white;
+    padding: 5px 40px;
+    font-weight: bold;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 10;
+    text-transform: uppercase;
+    font-size: 0.7rem; /* Bietjie kleiner sodat dit inpas */
+    letter-spacing: 0.5px;
+}
+
 .product-img {
     height: 200px;
     width: 100%;

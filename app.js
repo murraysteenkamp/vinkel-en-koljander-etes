@@ -36,10 +36,19 @@ function renderProducts(dynamicProducts = []) {
         const currentQty = cartItem ? cartItem.quantity : 0;
         
         const isSoldOut = product.stock <= 0;
-        const bannerHtml = isSoldOut ? '<div class="sold-out-banner">Uitverkoop</div>' : '';
+        const isOrdersClosed = product.aktief === 2;
+        
+        let bannerHtml = '';
+        if (isOrdersClosed) {
+            bannerHtml = '<div class="closed-banner">GESLUIT</div>';
+        } else if (isSoldOut) {
+            bannerHtml = '<div class="sold-out-banner">Uitverkoop</div>';
+        }
         
         let footerHtml = '';
-        if (isSoldOut) {
+        if (isOrdersClosed) {
+            footerHtml = `<button class="add-to-cart" disabled>Gesluit</button>`;
+        } else if (isSoldOut) {
             footerHtml = `<button class="add-to-cart" disabled>Uitverkoop</button>`;
         } else if (currentQty > 0) {
             footerHtml = `
@@ -53,10 +62,12 @@ function renderProducts(dynamicProducts = []) {
             footerHtml = `<button class="add-to-cart" data-id="${product.id}">Kies</button>`;
         }
         
+        const shouldGrayOut = isSoldOut || isOrdersClosed;
+        
         card.innerHTML = `
             <div class="product-img-container">
                 ${bannerHtml}
-                <img src="${product.image}" alt="${product.name}" class="product-img" ${isSoldOut ? 'style="opacity: 0.6; filter: grayscale(80%);"' : ''}>
+                <img src="${product.image}" alt="${product.name}" class="product-img" ${shouldGrayOut ? 'style="opacity: 0.6; filter: grayscale(80%);"' : ''}>
             </div>
             <div class="product-content">
                 <span class="product-date">${product.date}</span>
@@ -163,6 +174,9 @@ function setupEventListeners() {
         window.orderPrefix = sheetData.prefix || "OppihoekB"; // Save the prefix with a fallback
         
         for (const [key, info] of Object.entries(productsObj)) {
+            let aktief = info.aktief !== undefined ? parseInt(info.aktief) : 1;
+            if (aktief === 0) continue; // Skip as dit nie aktief is nie
+            
             let actualName = info.realName || key;
             
             if (!nameToId[key]) {
@@ -184,7 +198,8 @@ function setupEventListeners() {
                 price: parseFloat(info.price) || 0,
                 image: finalImage,
                 stock: parseInt(info.stock) || 0,
-                order: info.order !== undefined ? info.order : 99
+                order: info.order !== undefined ? info.order : 99,
+                aktief: aktief
             });
         }
         

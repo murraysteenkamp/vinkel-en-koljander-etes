@@ -36,6 +36,8 @@ function doGet(e) {
       let colOrder = headers.indexOf("volgorde");
       if (colOrder === -1) colOrder = 6;
 
+      let colAktief = headers.indexOf("aktief");
+
       const baseUrl = "https://raw.githubusercontent.com/bergsigdv/vinkel-en-koljander-etes/master/images/";
 
       for (let i = 1; i < data.length; i++) {
@@ -74,7 +76,8 @@ function doGet(e) {
           date: dateVal,
           image: finalImageUrl,
           description: description,
-          order: row[colOrder] || 99
+          order: row[colOrder] || 99,
+          aktief: colAktief !== -1 && row[colAktief] !== "" ? row[colAktief] : 1
         };
       }
     }
